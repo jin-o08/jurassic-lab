@@ -1,0 +1,169 @@
+﻿<!doctype html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Jurassic Lab: museu e parque educacional de dinossauros com catálogo, fichas científicas e visualização 3D." />
+  <title>Jurassic Lab — Museu de Dinossauros</title>
+  <link rel="icon" href="%BASE_URL%assets/logo.svg" type="image/svg+xml" />
+</head>
+<body class="min-h-screen bg-light-surface font-body text-light-on-surface antialiased dark:bg-dark-surface dark:text-dark-on-surface">
+  <a href="#conteudo" class="skip-link">Ir para o conteúdo</a>
+
+  <header class="sticky top-0 z-30 border-b-2 border-accent bg-light-surface dark:bg-dark-surface">
+    <div class="mx-auto flex h-20 max-w-[1280px] items-center justify-between gap-gutter-lg px-page-margin md:px-gutter-xl">
+      <a href="#inicio" class="flex min-h-[44px] items-center gap-gutter-sm rounded">
+        <span class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-accent">
+          <img src="%BASE_URL%assets/logo.svg" alt="Logo Jurassic Lab" class="h-full w-full object-cover" />
+        </span>
+        <span class="font-headline text-title-lg uppercase tracking-wider">Jurassic Lab</span>
+      </a>
+
+      <nav id="primary-nav" class="hidden md:flex md:items-center md:gap-gutter-xl" aria-label="Navegação principal">
+        <a class="nav-link" href="#especies">Espécies</a>
+        <a class="nav-link" href="#interacao">Interações</a>
+        <a class="nav-link" href="#sobre">Sobre</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#visita" class="btn btn-primary hidden md:inline-flex">Agendar visita</a>
+        <button id="menu-toggle" type="button" class="icon-button md:hidden" aria-label="Abrir menu" aria-expanded="false" aria-controls="primary-nav">
+          â˜°
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section id="inicio" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Museu e parque educacional</p>
+        <h1>Vá na era dos dinossauros</h1>
+        <p class="lead">Conheça espécies reais, sua época e seu tamanho — e veja um dinossauro em movimento em 3D.</p>
+        <div class="actions">
+          <a href="#especies" class="btn btn-primary">Ver espécies</a>
+          <a href="#interacao" class="btn btn-ghost">Conhecer o dino</a>
+        </div>
+        <ul class="trust">
+          <li><strong>11</strong><span>espécies no catálogo</span></li>
+          <li><strong>100%</strong><span>conteúdo educativo</span></li>
+          <li><strong>Vídeo</strong><span>animação do T. rex</span></li>
+        </ul>
+      </div>
+      <div class="hero-stage">
+        <video class="scene-video" autoplay muted loop playsinline controls preload="metadata" aria-label="Animação em vídeo de um dinossauro">
+          <source src="%BASE_URL%assets/PixVerse_V6_Image_Text_540P_Crie_uma_animação_.mp4" type="video/mp4" />
+          Seu navegador não reproduz vídeo. <a href="%BASE_URL%assets/PixVerse_V6_Image_Text_540P_Crie_uma_animação_.mp4">Baixar o vídeo</a>.
+        </video>
+      </div>
+    </section>
+
+    <section id="especies" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Catálogo</p>
+        <h2>Espécies</h2>
+        <p class="section-intro">Filtre por época e clique em uma espécie para abrir a ficha e o visualizador.</p>
+      </div>
+      <div id="filters" class="filters" role="group" aria-label="Filtrar por época"></div>
+      <p id="status" class="status" role="status" aria-live="polite">Carregando espécies...</p>
+      <div id="error" class="error hidden" role="alert">
+        <p>Não foi possível carregar o catálogo.</p>
+        <button id="retry" type="button" class="btn btn-ghost btn-sm">Tentar novamente</button>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="interacao" class="section viewer-section">
+      <div class="section-head">
+        <p class="eyebrow">Visualizador</p>
+        <h2>Interação 3D</h2>
+        <p class="section-intro">Gire os modelos 3D realistas com o mouse ou toque e use os controles para ampliar.</p>
+      </div>
+
+      <div class="viewer-grid">
+        <section class="stage" aria-label="Palco de visualização">
+          <div class="stage-hud">
+            <span id="stage-specimen-label" class="stage-label">Modelo: Spinosaurus aegyptiacus</span>
+            <span id="zoom-indicator" class="zoom-indicator">100%</span>
+          </div>
+
+          <div class="stage-image-wrap">
+            <div id="three-canvas-host" class="three-canvas-host" role="img" aria-label="Modelo 3D interativo do dinossauro"></div>
+            <img id="viewer-image" class="hidden" src="%BASE_URL%assets/spinosaurus-paleoart.png" alt="Reconstrução paleoartística de Spinosaurus aegyptiacus" />
+          </div>
+
+          <div class="stage-controls">
+            <div class="zoom-controls" role="group" aria-label="Controles de zoom">
+              <button id="zoom-out" type="button" class="icon-button" aria-label="Diminuir zoom">−</button>
+              <button id="zoom-reset" type="button" class="text-button">Resetar</button>
+              <button id="zoom-in" type="button" class="icon-button" aria-label="Aumentar zoom">+</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel" aria-label="Ficha científica do espécime">
+          <div class="badges">
+            <span id="specimen-era" class="badge badge-tertiary">Cretáceo</span>
+            <span id="specimen-clade" class="badge">Terópode</span>
+          </div>
+
+          <h1 id="specimen-title">Spinosaurus aegyptiacus</h1>
+          <p id="specimen-subtitle" class="subtitle">Predador semiaquático de grande porte do norte da África.</p>
+
+          <div class="metrics">
+            <div class="metric"><span>Comprimento</span><strong id="metric-length">15,0 m</strong></div>
+            <div class="metric"><span>Massa estimada</span><strong id="metric-mass">7,4 t</strong></div>
+            <div class="metric"><span>Dieta</span><strong id="metric-diet">Piscívoro</strong></div>
+            <div class="metric"><span>Ambiente</span><strong id="metric-habitat">Delta fluvial</strong></div>
+          </div>
+
+          <section class="anatomy-section" aria-labelledby="anatomy-heading">
+            <h2 id="anatomy-heading">Anatomia em destaque</h2>
+            <div id="specimen-anatomy" class="anatomy-list" aria-live="polite"></div>
+          </section>
+
+          <div class="actions">
+            <button id="audio-guide-btn" type="button" class="btn btn-primary">Ouvir áudio-guia</button>
+            <p id="audio-guide-status" class="audio-status" role="status" aria-live="polite">A narração usa a voz em português do navegador.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div id="specimen-switches" class="specimen-switches" aria-label="Alternar espécime"></div>
+    </section>
+
+    <section id="sobre" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Sobre</p>
+        <h2>Sobre o Jurassic Lab</h2>
+      </div>
+      <div class="about-grid">
+        <p>Projeto acadêmico de ADS (Análise e Desenvolvimento de Sistemas), na Estácio, para estudar TypeScript, Vite, Tailwind e Three.js.</p>
+        <p>A interface consome uma API de espécies quando disponível e usa um catálogo local como fallback. A cena 3D usa modelos glTF realistas no Three.js, com rotação, zoom e movimento suave aplicado aos modelos estáticos.</p>
+        <p>Créditos das reconstruções: <a href="https://commons.wikimedia.org/wiki/File:Spinosaurus_aegyptiacus_life_reconstruction.png" target="_blank" rel="noreferrer">Spinosaurus, Connor Ashbridge (CC BY 4.0)</a>; <a href="https://commons.wikimedia.org/wiki/File:Tyrannosaurus_rex_Reconstruction_by_Nobu_Tamura.jpg" target="_blank" rel="noreferrer">T. rex, Nobu Tamura (CC BY-SA 4.0)</a>; <a href="https://commons.wikimedia.org/wiki/File:Triceratops_horridus.png" target="_blank" rel="noreferrer">Triceratops, Connor Ashbridge (CC BY-SA 4.0)</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="visita" class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="%BASE_URL%assets/logo.svg" alt="" class="footer-logo" />
+        <div>
+          <p class="footer-name">Jurassic Lab</p>
+          <p class="footer-text">Museu e Parque Educacional de Paleontologia</p>
+        </div>
+      </div>
+      <nav aria-label="Links do rodapé" class="footer-nav">
+        <a href="#especies">Espécies</a>
+        <a href="#interacao">Interações 3D</a>
+        <a href="#sobre">Sobre o acervo</a>
+      </nav>
+      <p class="footer-copy">© 2026 Jurassic Lab</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
+
