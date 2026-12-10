@@ -18,8 +18,12 @@ Thumbs.db
 
 # Legacy assets not referenced by the current site
 /public/assets/spinosaurus.svg
+/public/assets/logo.svg
 /public/assets/trex.svg
 /public/assets/triceratops.svg
+/public/assets/trex-head.svg
+/public/assets/trex-fossil-side.jpg
+/public/assets/trex-fossil-favicon.png
 /public/assets/trex-paleoart.jpg
 /public/models/dinosaurs/spinosaurus.glb
 /public/models/dinosaurs/trex.glb

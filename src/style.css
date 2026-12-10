@@ -198,12 +198,13 @@
     overflow: hidden;
   }
 
-  .scene-video {
+  .hero-dinosaur {
     display: block;
     width: 100%;
     height: 420px;
-    object-fit: cover;
+    object-fit: contain;
     background: #1a241e;
+    transform: scale(1.3);
   }
 
   .section {
@@ -700,7 +701,7 @@
       grid-template-columns: 7fr 5fr;
     }
 
-    .scene-video {
+    .hero-dinosaur {
       height: 480px;
     }
   }
