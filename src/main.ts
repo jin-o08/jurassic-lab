@@ -32,12 +32,55 @@ const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in')!;
 const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out')!;
 const zoomReset = document.querySelector<HTMLButtonElement>('#zoom-reset')!;
 const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+const languageToggle = document.querySelector<HTMLButtonElement>('#language-toggle')!;
 const primaryNav = document.querySelector<HTMLElement>('#primary-nav')!;
 let specimens: Specimen[] = [];
 let currentId = 'spinosaurus';
 let zoom = 1;
 let dinoScene: DinoScene | null = null;
 let audioUtterance: SpeechSynthesisUtterance | null = null;
+type Language = 'pt' | 'en' | 'es';
+let language: Language = 'pt';
+
+const translations: Record<Language, Record<string, string>> = {
+  pt: {
+    '#language-toggle span': 'PT', '.skip-link': 'Ir para o conteúdo', '#primary-nav a[href="#especies"]': 'Espécies', '#primary-nav a[href="#interacao"]': 'Interações', '#primary-nav a[href="#sobre"]': 'Sobre',
+    '.eyebrow': 'Museu e parque educacional', '#inicio h1': 'Vá na era dos dinossauros', '#inicio .lead': 'Conheça espécies reais, sua época e seu tamanho — e veja um dinossauro em movimento em 3D.', '#inicio .actions .btn-primary': 'Ver espécies', '#inicio .actions .btn-ghost': 'Conhecer o dino',
+    '.trust li:nth-child(1) span': 'espécies no catálogo', '.trust li:nth-child(2) span': 'conteúdo educativo', '.trust li:nth-child(3) strong': 'Destaque', '#especies .section-head .eyebrow': 'Catálogo', '#especies h2': 'Espécies', '#especies .section-intro': 'Filtre por época e clique em uma espécie para abrir a ficha e o visualizador.', '#status': 'Carregando espécies...', '#error p': 'Não foi possível carregar o catálogo.', '#retry': 'Tentar novamente',
+    '#interacao .section-head .eyebrow': 'Visualizador', '#interacao .section-head h2': 'Interação 3D', '#interacao .section-intro': 'Gire os modelos 3D realistas com o mouse ou toque e use os controles para ampliar.', '#anatomy-heading': 'Anatomia em destaque', '#audio-guide-btn': 'Ouvir áudio-guia', '#audio-guide-status': 'A narração usa a voz em português do navegador.', '#zoom-out': 'Diminuir zoom', '#zoom-reset': 'Resetar', '#zoom-in': 'Aumentar zoom',
+    '#sobre .section-head .eyebrow': 'Sobre', '#sobre h2': 'Sobre o Jurassic Lab', '.about-grid p:first-child': 'Projeto acadêmico de ADS (Análise e Desenvolvimento de Sistemas), na Estácio, para estudar TypeScript, Vite, Tailwind e Three.js.', '.footer-text': 'Museu e Parque Educacional de Paleontologia', '.footer-nav a[href="#especies"]': 'Espécies', '.footer-nav a[href="#interacao"]': 'Interações 3D', '.footer-nav a[href="#sobre"]': 'Sobre o acervo',
+  },
+  en: {
+    '#language-toggle span': 'EN', '.skip-link': 'Skip to content', '#primary-nav a[href="#especies"]': 'Species', '#primary-nav a[href="#interacao"]': 'Interactions', '#primary-nav a[href="#sobre"]': 'About',
+    '.eyebrow': 'Museum and educational park', '#inicio h1': 'Step into the age of dinosaurs', '#inicio .lead': 'Discover real species, their era and size — and watch a dinosaur move in 3D.', '#inicio .actions .btn-primary': 'View species', '#inicio .actions .btn-ghost': 'Meet the dinosaur',
+    '.trust li:nth-child(1) span': 'species in the catalog', '.trust li:nth-child(2) span': 'educational content', '.trust li:nth-child(3) strong': 'Featured', '#especies .section-head .eyebrow': 'Catalog', '#especies h2': 'Species', '#especies .section-intro': 'Filter by era and select a species to open its profile and viewer.', '#status': 'Loading species...', '#error p': 'Could not load the catalog.', '#retry': 'Try again',
+    '#interacao .section-head .eyebrow': 'Viewer', '#interacao .section-head h2': '3D Interaction', '#interacao .section-intro': 'Rotate realistic 3D models with your mouse or touch, and use the controls to zoom.', '#anatomy-heading': 'Featured anatomy', '#audio-guide-btn': 'Listen to audio guide', '#audio-guide-status': 'Narration uses your browser’s Portuguese voice.', '#zoom-out': 'Zoom out', '#zoom-reset': 'Reset', '#zoom-in': 'Zoom in',
+    '#sobre .section-head .eyebrow': 'About', '#sobre h2': 'About Jurassic Lab', '.about-grid p:first-child': 'An academic Systems Analysis and Development project at Estácio, exploring TypeScript, Vite, Tailwind and Three.js.', '.footer-text': 'Paleontology Museum and Educational Park', '.footer-nav a[href="#especies"]': 'Species', '.footer-nav a[href="#interacao"]': '3D interactions', '.footer-nav a[href="#sobre"]': 'About the collection',
+  },
+  es: {
+    '#language-toggle span': 'ES', '.skip-link': 'Ir al contenido', '#primary-nav a[href="#especies"]': 'Especies', '#primary-nav a[href="#interacao"]': 'Interacciones', '#primary-nav a[href="#sobre"]': 'Acerca de',
+    '.eyebrow': 'Museo y parque educativo', '#inicio h1': 'Viaja a la era de los dinosaurios', '#inicio .lead': 'Conoce especies reales, su época y tamaño, y observa un dinosaurio en movimiento 3D.', '#inicio .actions .btn-primary': 'Ver especies', '#inicio .actions .btn-ghost': 'Conocer al dinosaurio',
+    '.trust li:nth-child(1) span': 'especies en el catálogo', '.trust li:nth-child(2) span': 'contenido educativo', '.trust li:nth-child(3) strong': 'Destacado', '#especies .section-head .eyebrow': 'Catálogo', '#especies h2': 'Especies', '#especies .section-intro': 'Filtra por época y selecciona una especie para abrir su ficha y visor.', '#status': 'Cargando especies...', '#error p': 'No se pudo cargar el catálogo.', '#retry': 'Intentar de nuevo',
+    '#interacao .section-head .eyebrow': 'Visor', '#interacao .section-head h2': 'Interacción 3D', '#interacao .section-intro': 'Gira los modelos 3D con el ratón o el tacto y usa los controles para ampliar.', '#anatomy-heading': 'Anatomía destacada', '#audio-guide-btn': 'Escuchar audioguía', '#audio-guide-status': 'La narración usa la voz en portugués del navegador.', '#zoom-out': 'Alejar', '#zoom-reset': 'Restablecer', '#zoom-in': 'Acercar',
+    '#sobre .section-head .eyebrow': 'Acerca de', '#sobre h2': 'Sobre Jurassic Lab', '.about-grid p:first-child': 'Proyecto académico de Análisis y Desarrollo de Sistemas en Estácio, para estudiar TypeScript, Vite, Tailwind y Three.js.', '.footer-text': 'Museo y Parque Educativo de Paleontología', '.footer-nav a[href="#especies"]': 'Especies', '.footer-nav a[href="#interacao"]': 'Interacciones 3D', '.footer-nav a[href="#sobre"]': 'Sobre la colección',
+  },
+};
+
+function applyLanguage(): void {
+  document.documentElement.lang = language === 'pt' ? 'pt-BR' : language;
+  languageToggle.setAttribute('aria-label', language === 'pt' ? 'Mudar idioma' : language === 'en' ? 'Change language' : 'Cambiar idioma');
+  languageToggle.title = languageToggle.getAttribute('aria-label')!;
+  for (const [selector, value] of Object.entries(translations[language])) {
+    document.querySelectorAll<HTMLElement>(selector).forEach((element) => { element.textContent = value; });
+  }
+  audioButton.textContent = translations[language]['#audio-guide-btn'];
+  document.querySelector('.stage')?.setAttribute('aria-label', language === 'pt' ? 'Palco de visualização' : language === 'en' ? 'Viewing stage' : 'Escenario de visualización');
+  document.querySelector('.panel')?.setAttribute('aria-label', language === 'pt' ? 'Ficha científica do espécime' : language === 'en' ? 'Specimen scientific profile' : 'Ficha científica del espécimen');
+  if (specimens.length) {
+    renderFilters();
+    renderGrid();
+  }
+}
 
 function formatMetric(value: number, unit: string): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: value < 1 ? 2 : 1 }) + ' ' + unit;
@@ -177,7 +220,7 @@ function createCard(specimen: Specimen, onSelect: (id: string) => void): HTMLEle
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-ghost btn-sm';
-  button.textContent = 'Ver no visualizador';
+  button.textContent = language === 'pt' ? 'Ver no visualizador' : language === 'en' ? 'View in viewer' : 'Ver en el visor';
   button.addEventListener('click', () => onSelect(specimen.id));
 
   body.append(title, meta, description, button);
@@ -192,7 +235,7 @@ function renderGrid(era: string = 'Todas'): void {
   if (visible.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = 'Nenhuma espécie nessa época.';
+    empty.textContent = language === 'pt' ? 'Nenhuma espécie nessa época.' : language === 'en' ? 'No species from this era.' : 'No hay especies de esta época.';
     gridEl.append(empty);
     return;
   }
@@ -302,7 +345,7 @@ function bindMenu(): void {
 
 async function loadCatalog(): Promise<void> {
   errorEl.classList.add('hidden');
-  statusEl.textContent = 'Carregando espécies...';
+  statusEl.textContent = language === 'pt' ? 'Carregando espécies...' : language === 'en' ? 'Loading species...' : 'Cargando especies...';
 
   const result = await loadSpecimens();
   specimens = result.specimens;
@@ -313,11 +356,15 @@ async function loadCatalog(): Promise<void> {
   selectSpecimen(currentId);
 
   statusEl.textContent = result.source === 'api'
-    ? `${specimens.length} espécies carregadas via API.`
-    : `${specimens.length} espécies carregadas em modo local.`;
+    ? (language === 'pt' ? `${specimens.length} espécies carregadas via API.` : language === 'en' ? `${specimens.length} species loaded from the API.` : `${specimens.length} especies cargadas desde la API.`)
+    : (language === 'pt' ? `${specimens.length} espécies carregadas em modo local.` : language === 'en' ? `${specimens.length} species loaded locally.` : `${specimens.length} especies cargadas en modo local.`);
 }
 
 bindMenu();
 bindViewer();
+languageToggle.addEventListener('click', () => {
+  language = language === 'pt' ? 'en' : language === 'en' ? 'es' : 'pt';
+  applyLanguage();
+});
 retryEl.addEventListener('click', () => { void loadCatalog(); });
 void loadCatalog();
