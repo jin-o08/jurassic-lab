@@ -31,7 +31,6 @@ const audioStatus = document.querySelector<HTMLParagraphElement>('#audio-guide-s
 const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in')!;
 const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out')!;
 const zoomReset = document.querySelector<HTMLButtonElement>('#zoom-reset')!;
-const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!;
 const languageToggle = document.querySelector<HTMLButtonElement>('#language-toggle')!;
 const primaryNav = document.querySelector<HTMLElement>('#primary-nav')!;
 let specimens: Specimen[] = [];
@@ -327,22 +326,6 @@ function bindViewer(): void {
 
 }
 
-function bindMenu(): void {
-  menuToggle.addEventListener('click', () => {
-    const open = primaryNav.classList.toggle('is-open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-  });
-
-  primaryNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      primaryNav.classList.remove('is-open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Abrir menu');
-    });
-  });
-}
-
 async function loadCatalog(): Promise<void> {
   errorEl.classList.add('hidden');
   statusEl.textContent = language === 'pt' ? 'Carregando espécies...' : language === 'en' ? 'Loading species...' : 'Cargando especies...';
@@ -360,7 +343,6 @@ async function loadCatalog(): Promise<void> {
     : (language === 'pt' ? `${specimens.length} espécies carregadas em modo local.` : language === 'en' ? `${specimens.length} species loaded locally.` : `${specimens.length} especies cargadas en modo local.`);
 }
 
-bindMenu();
 bindViewer();
 languageToggle.addEventListener('click', () => {
   language = language === 'pt' ? 'en' : language === 'en' ? 'es' : 'pt';
