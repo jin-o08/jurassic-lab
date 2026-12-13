@@ -27,6 +27,7 @@ const metricDiet = document.querySelector<HTMLElement>('#metric-diet')!;
 const metricHabitat = document.querySelector<HTMLElement>('#metric-habitat')!;
 const anatomyEl = document.querySelector<HTMLDivElement>('#specimen-anatomy')!;
 const audioButton = document.querySelector<HTMLButtonElement>('#audio-guide-btn')!;
+const audioPauseButton = document.querySelector<HTMLButtonElement>('#audio-pause-btn')!;
 const audioStatus = document.querySelector<HTMLParagraphElement>('#audio-guide-status')!;
 const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in')!;
 const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out')!;
@@ -40,27 +41,34 @@ let dinoScene: DinoScene | null = null;
 let audioUtterance: SpeechSynthesisUtterance | null = null;
 type Language = 'pt' | 'en' | 'es';
 let language: Language = 'pt';
+let audioPaused = false;
+
+const audioPauseLabels: Record<Language, { pause: string; resume: string }> = {
+  pt: { pause: 'Pausar', resume: 'Continuar' },
+  en: { pause: 'Pause', resume: 'Resume' },
+  es: { pause: 'Pausar', resume: 'Continuar' },
+};
 
 const translations: Record<Language, Record<string, string>> = {
   pt: {
     '#language-toggle span': 'PT', '.skip-link': 'Ir para o conteúdo', '#primary-nav a[href="#especies"]': 'Espécies', '#primary-nav a[href="#interacao"]': 'Interações', '#primary-nav a[href="#sobre"]': 'Sobre',
     '.eyebrow': 'Museu e parque educacional', '#inicio h1': 'Vá na era dos dinossauros', '#inicio .lead': 'Conheça espécies reais, sua época e seu tamanho — e veja um dinossauro em movimento em 3D.', '#inicio .actions .btn-primary': 'Ver espécies', '#inicio .actions .btn-ghost': 'Conhecer o dino',
     '.trust li:nth-child(1) span': 'espécies no catálogo', '.trust li:nth-child(2) span': 'conteúdo educativo', '.trust li:nth-child(3) strong': 'Destaque', '#especies .section-head .eyebrow': 'Catálogo', '#especies h2': 'Espécies', '#especies .section-intro': 'Filtre por época e clique em uma espécie para abrir a ficha e o visualizador.', '#status': 'Carregando espécies...', '#error p': 'Não foi possível carregar o catálogo.', '#retry': 'Tentar novamente',
-    '#interacao .section-head .eyebrow': 'Visualizador', '#interacao .section-head h2': 'Interação 3D', '#interacao .section-intro': 'Gire os modelos 3D realistas com o mouse ou toque e use os controles para ampliar.', '#anatomy-heading': 'Anatomia em destaque', '#audio-guide-btn': 'Ouvir áudio-guia', '#audio-guide-status': 'A narração usa a voz em português do navegador.', '#zoom-out': 'Diminuir zoom', '#zoom-reset': 'Resetar', '#zoom-in': 'Aumentar zoom',
+    '#interacao .section-head .eyebrow': 'Visualizador', '#interacao .section-head h2': 'Interação 3D', '#interacao .section-intro': 'Gire os modelos 3D realistas com o mouse ou toque e use os controles para ampliar.', '#anatomy-heading': 'Anatomia em destaque', '#audio-guide-btn': 'Ouvir áudio-guia', '#audio-guide-status': 'A narracao acompanha o idioma selecionado. A voz depende das opcoes do dispositivo.', '#zoom-out': 'Diminuir zoom', '#zoom-reset': 'Resetar', '#zoom-in': 'Aumentar zoom',
     '#sobre .section-head .eyebrow': 'Sobre', '#sobre h2': 'Sobre o Jurassic Lab', '.about-grid p:first-child': 'Projeto acadêmico de ADS (Análise e Desenvolvimento de Sistemas), na Estácio, para estudar TypeScript, Vite, Tailwind e Three.js.', '.footer-text': 'Museu e Parque Educacional de Paleontologia', '.footer-nav a[href="#especies"]': 'Espécies', '.footer-nav a[href="#interacao"]': 'Interações 3D', '.footer-nav a[href="#sobre"]': 'Sobre o acervo',
   },
   en: {
     '#language-toggle span': 'EN', '.skip-link': 'Skip to content', '#primary-nav a[href="#especies"]': 'Species', '#primary-nav a[href="#interacao"]': 'Interactions', '#primary-nav a[href="#sobre"]': 'About',
     '.eyebrow': 'Museum and educational park', '#inicio h1': 'Step into the age of dinosaurs', '#inicio .lead': 'Discover real species, their era and size — and watch a dinosaur move in 3D.', '#inicio .actions .btn-primary': 'View species', '#inicio .actions .btn-ghost': 'Meet the dinosaur',
     '.trust li:nth-child(1) span': 'species in the catalog', '.trust li:nth-child(2) span': 'educational content', '.trust li:nth-child(3) strong': 'Featured', '#especies .section-head .eyebrow': 'Catalog', '#especies h2': 'Species', '#especies .section-intro': 'Filter by era and select a species to open its profile and viewer.', '#status': 'Loading species...', '#error p': 'Could not load the catalog.', '#retry': 'Try again',
-    '#interacao .section-head .eyebrow': 'Viewer', '#interacao .section-head h2': '3D Interaction', '#interacao .section-intro': 'Rotate realistic 3D models with your mouse or touch, and use the controls to zoom.', '#anatomy-heading': 'Featured anatomy', '#audio-guide-btn': 'Listen to audio guide', '#audio-guide-status': 'Narration uses your browser’s Portuguese voice.', '#zoom-out': 'Zoom out', '#zoom-reset': 'Reset', '#zoom-in': 'Zoom in',
+    '#interacao .section-head .eyebrow': 'Viewer', '#interacao .section-head h2': '3D Interaction', '#interacao .section-intro': 'Rotate realistic 3D models with your mouse or touch, and use the controls to zoom.', '#anatomy-heading': 'Featured anatomy', '#audio-guide-btn': 'Listen to audio guide', '#audio-guide-status': 'Narration follows the selected language. The available voice depends on your device.', '#zoom-out': 'Zoom out', '#zoom-reset': 'Reset', '#zoom-in': 'Zoom in',
     '#sobre .section-head .eyebrow': 'About', '#sobre h2': 'About Jurassic Lab', '.about-grid p:first-child': 'An academic Systems Analysis and Development project at Estácio, exploring TypeScript, Vite, Tailwind and Three.js.', '.footer-text': 'Paleontology Museum and Educational Park', '.footer-nav a[href="#especies"]': 'Species', '.footer-nav a[href="#interacao"]': '3D interactions', '.footer-nav a[href="#sobre"]': 'About the collection',
   },
   es: {
     '#language-toggle span': 'ES', '.skip-link': 'Ir al contenido', '#primary-nav a[href="#especies"]': 'Especies', '#primary-nav a[href="#interacao"]': 'Interacciones', '#primary-nav a[href="#sobre"]': 'Acerca de',
     '.eyebrow': 'Museo y parque educativo', '#inicio h1': 'Viaja a la era de los dinosaurios', '#inicio .lead': 'Conoce especies reales, su época y tamaño, y observa un dinosaurio en movimiento 3D.', '#inicio .actions .btn-primary': 'Ver especies', '#inicio .actions .btn-ghost': 'Conocer al dinosaurio',
     '.trust li:nth-child(1) span': 'especies en el catálogo', '.trust li:nth-child(2) span': 'contenido educativo', '.trust li:nth-child(3) strong': 'Destacado', '#especies .section-head .eyebrow': 'Catálogo', '#especies h2': 'Especies', '#especies .section-intro': 'Filtra por época y selecciona una especie para abrir su ficha y visor.', '#status': 'Cargando especies...', '#error p': 'No se pudo cargar el catálogo.', '#retry': 'Intentar de nuevo',
-    '#interacao .section-head .eyebrow': 'Visor', '#interacao .section-head h2': 'Interacción 3D', '#interacao .section-intro': 'Gira los modelos 3D con el ratón o el tacto y usa los controles para ampliar.', '#anatomy-heading': 'Anatomía destacada', '#audio-guide-btn': 'Escuchar audioguía', '#audio-guide-status': 'La narración usa la voz en portugués del navegador.', '#zoom-out': 'Alejar', '#zoom-reset': 'Restablecer', '#zoom-in': 'Acercar',
+    '#interacao .section-head .eyebrow': 'Visor', '#interacao .section-head h2': 'Interacción 3D', '#interacao .section-intro': 'Gira los modelos 3D con el ratón o el tacto y usa los controles para ampliar.', '#anatomy-heading': 'Anatomía destacada', '#audio-guide-btn': 'Escuchar audioguía', '#audio-guide-status': 'La narracion sigue el idioma seleccionado. La voz disponible depende de tu dispositivo.', '#zoom-out': 'Alejar', '#zoom-reset': 'Restablecer', '#zoom-in': 'Acercar',
     '#sobre .section-head .eyebrow': 'Acerca de', '#sobre h2': 'Sobre Jurassic Lab', '.about-grid p:first-child': 'Proyecto académico de Análisis y Desarrollo de Sistemas en Estácio, para estudiar TypeScript, Vite, Tailwind y Three.js.', '.footer-text': 'Museo y Parque Educativo de Paleontología', '.footer-nav a[href="#especies"]': 'Especies', '.footer-nav a[href="#interacao"]': 'Interacciones 3D', '.footer-nav a[href="#sobre"]': 'Sobre la colección',
   },
 };
@@ -73,6 +81,17 @@ function applyLanguage(): void {
     document.querySelectorAll<HTMLElement>(selector).forEach((element) => { element.textContent = value; });
   }
   audioButton.textContent = translations[language]['#audio-guide-btn'];
+  audioPauseButton.textContent = audioPauseLabels[language].pause;
+  audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+  audioStatus.textContent = translations[language]['#audio-guide-status'];
+  zoomOut.textContent = '−';
+  zoomIn.textContent = '+';
+  const zoomLabels = language === 'pt' ? ['Diminuir zoom', 'Aumentar zoom', 'Resetar']
+    : language === 'en' ? ['Zoom out', 'Zoom in', 'Reset'] : ['Alejar', 'Acercar', 'Restablecer'];
+  zoomOut.setAttribute('aria-label', zoomLabels[0]);
+  zoomIn.setAttribute('aria-label', zoomLabels[1]);
+  zoomReset.textContent = zoomLabels[2];
+  zoomReset.setAttribute('aria-label', zoomLabels[2]);
   document.querySelector('.stage')?.setAttribute('aria-label', language === 'pt' ? 'Palco de visualização' : language === 'en' ? 'Viewing stage' : 'Escenario de visualización');
   document.querySelector('.panel')?.setAttribute('aria-label', language === 'pt' ? 'Ficha científica do espécime' : language === 'en' ? 'Specimen scientific profile' : 'Ficha científica del espécimen');
   if (specimens.length) {
@@ -117,51 +136,107 @@ function stopAudioGuide(message?: string): void {
   if (!audioUtterance) return;
   window.speechSynthesis.cancel();
   audioUtterance = null;
-  audioButton.textContent = 'Ouvir áudio-guia';
+  audioPaused = false;
+  audioButton.textContent = translations[language]['#audio-guide-btn'];
   audioButton.setAttribute('aria-pressed', 'false');
+  audioPauseButton.disabled = true;
+  audioPauseButton.textContent = audioPauseLabels[language].pause;
+  audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+  audioPauseButton.setAttribute('aria-pressed', 'false');
   if (message) audioStatus.textContent = message;
+}
+
+function toggleAudioPause(): void {
+  if (!audioUtterance || !('speechSynthesis' in window)) return;
+
+  if (audioPaused) {
+    window.speechSynthesis.resume();
+    audioPaused = false;
+    audioPauseButton.textContent = audioPauseLabels[language].pause;
+    audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+    audioPauseButton.setAttribute('aria-pressed', 'false');
+    audioStatus.textContent = language === 'pt' ? 'Narracao retomada.' : language === 'en' ? 'Narration resumed.' : 'Narracion reanudada.';
+    return;
+  }
+
+  window.speechSynthesis.pause();
+  audioPaused = true;
+  audioPauseButton.textContent = audioPauseLabels[language].resume;
+  audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].resume);
+  audioPauseButton.setAttribute('aria-pressed', 'true');
+  audioStatus.textContent = language === 'pt' ? 'Narracao pausada.' : language === 'en' ? 'Narration paused.' : 'Narracion pausada.';
 }
 
 function playAudioGuide(): void {
   if (!('speechSynthesis' in window)) {
-    audioStatus.textContent = 'Este navegador não oferece narração de voz.';
+    audioStatus.textContent = language === 'pt' ? 'Este navegador nao oferece narracao de voz.' : language === 'en' ? 'This browser does not support speech narration.' : 'Este navegador no admite narracion por voz.';
     return;
   }
 
   if (audioUtterance) {
-    stopAudioGuide('Narração interrompida.');
+    stopAudioGuide(language === 'pt' ? 'Narracao interrompida.' : language === 'en' ? 'Narration stopped.' : 'Narracion detenida.');
     return;
   }
 
   const specimen = specimens.find((item) => item.id === currentId);
   if (!specimen) return;
-
-  const anatomy = specimen.hotspots
-    .map((feature) => `${feature.title}. ${feature.description}`)
-    .join(' ');
-  const text = `${specimen.scientificName}, conhecido como ${specimen.name}. Viveu no período ${specimen.era}. ${specimen.subtitle} Media aproximadamente ${formatMetric(specimen.lengthM, 'metros')} e sua massa estimada era ${formatMetric(specimen.massT, 'toneladas')}. Alimentação: ${specimen.diet}. Ambiente: ${specimen.habitat}. Anatomia em destaque: ${anatomy}`;
+  const era = language === 'en'
+    ? (specimen.era.startsWith('Jur') ? 'Jurassic' : specimen.era.startsWith('Tri') ? 'Triassic' : 'Cretaceous')
+    : language === 'es'
+      ? (specimen.era.startsWith('Jur') ? 'Jurasico' : specimen.era.startsWith('Tri') ? 'Triasico' : 'Cretacico')
+      : specimen.era;
+  const diet = specimen.diet.toLowerCase().startsWith('herb')
+    ? (language === 'en' ? 'herbivore' : language === 'es' ? 'herbivoro' : specimen.diet)
+    : specimen.diet.toLowerCase().startsWith('pisc')
+      ? (language === 'en' ? 'fish-eater' : language === 'es' ? 'piscivoro' : specimen.diet)
+      : (language === 'en' ? 'carnivore' : language === 'es' ? 'carnivoro' : specimen.diet);
+  const text = language === 'en'
+    ? `${specimen.scientificName}. This dinosaur lived during the ${era} period. It was about ${specimen.lengthM} meters long, with an estimated mass of ${specimen.massT} tonnes. It was a ${diet}.`
+    : language === 'es'
+      ? `${specimen.scientificName}. Este dinosaurio vivio durante el periodo ${era}. Media aproximadamente ${specimen.lengthM} metros y su masa estimada era de ${specimen.massT} toneladas. Era ${diet}.`
+      : `${specimen.scientificName}, conhecido como ${specimen.name}. Viveu no periodo ${specimen.era}. ${specimen.subtitle} Media aproximadamente ${formatMetric(specimen.lengthM, 'metros')} e sua massa estimada era ${formatMetric(specimen.massT, 'toneladas')}. Alimentacao: ${specimen.diet}. Ambiente: ${specimen.habitat}. Anatomia em destaque: ${specimen.hotspots.map((feature) => `${feature.title}. ${feature.description}`).join(' ')}`;
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'pt-BR';
+  utterance.lang = language === 'pt' ? 'pt-BR' : language === 'en' ? 'en-US' : 'es-ES';
   utterance.rate = 0.92;
+  const languageCode = utterance.lang.toLowerCase().split('-')[0];
+  const voices = window.speechSynthesis.getVoices();
+  utterance.voice = voices.find((voice) => voice.lang.toLowerCase() === utterance.lang.toLowerCase())
+    ?? voices.find((voice) => voice.lang.toLowerCase().startsWith(languageCode))
+    ?? null;
   utterance.onend = () => {
     if (audioUtterance !== utterance) return;
     audioUtterance = null;
-    audioButton.textContent = 'Ouvir áudio-guia';
+    audioPaused = false;
+    audioButton.textContent = translations[language]['#audio-guide-btn'];
     audioButton.setAttribute('aria-pressed', 'false');
-    audioStatus.textContent = 'Áudio-guia concluído.';
+    audioPauseButton.disabled = true;
+    audioPauseButton.textContent = audioPauseLabels[language].pause;
+    audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+    audioPauseButton.setAttribute('aria-pressed', 'false');
+    audioStatus.textContent = language === 'pt' ? 'Audio-guia concluido.' : language === 'en' ? 'Audio guide finished.' : 'Audioguia finalizada.';
   };
   utterance.onerror = () => {
     if (audioUtterance !== utterance) return;
     audioUtterance = null;
-    audioButton.textContent = 'Ouvir áudio-guia';
+    audioPaused = false;
+    audioButton.textContent = translations[language]['#audio-guide-btn'];
     audioButton.setAttribute('aria-pressed', 'false');
-    audioStatus.textContent = 'Não foi possível reproduzir a narração.';
+    audioPauseButton.disabled = true;
+    audioPauseButton.textContent = audioPauseLabels[language].pause;
+    audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+    audioPauseButton.setAttribute('aria-pressed', 'false');
+    audioStatus.textContent = language === 'pt' ? 'Nao foi possivel reproduzir a narracao.' : language === 'en' ? 'Could not play the narration.' : 'No se pudo reproducir la narracion.';
   };
 
   audioUtterance = utterance;
-  audioButton.textContent = 'Parar áudio-guia';
+  audioPaused = false;
+  audioButton.textContent = language === 'pt' ? 'Parar audio-guia' : language === 'en' ? 'Stop audio guide' : 'Detener audioguia';
   audioButton.setAttribute('aria-pressed', 'true');
-  audioStatus.textContent = `Narrando a ficha de ${specimen.name}.`;
+  audioPauseButton.disabled = false;
+  audioPauseButton.textContent = audioPauseLabels[language].pause;
+  audioPauseButton.setAttribute('aria-label', audioPauseLabels[language].pause);
+  audioPauseButton.setAttribute('aria-pressed', 'false');
+  audioStatus.textContent = language === 'pt' ? `Narrando a ficha de ${specimen.name}.` : language === 'en' ? `Narrating ${specimen.scientificName}.` : `Narrando la ficha de ${specimen.scientificName}.`;
   window.speechSynthesis.speak(utterance);
 }
 
@@ -267,7 +342,7 @@ function selectSpecimen(id: string): void {
   const specimen = specimens.find((item) => item.id === id) ?? specimens[0];
   if (!specimen) return;
 
-  stopAudioGuide('A narração anterior foi interrompida.');
+  stopAudioGuide(language === 'pt' ? 'Narracao anterior interrompida.' : language === 'en' ? 'Previous narration stopped.' : 'Narracion anterior detenida.');
   currentId = specimen.id;
   stageLabel.textContent = `${hasDinoModel(specimen.variant) ? 'Modelo 3D' : 'Reconstrução'}: ${specimen.scientificName}`;
   specimenTitle.textContent = specimen.scientificName;
@@ -323,6 +398,7 @@ function bindViewer(): void {
   zoomOut.addEventListener('click', () => setZoom(zoom - ZOOM_STEP));
   zoomReset.addEventListener('click', () => setZoom(MIN_ZOOM));
   audioButton.addEventListener('click', playAudioGuide);
+  audioPauseButton.addEventListener('click', toggleAudioPause);
 
 }
 
@@ -345,6 +421,7 @@ async function loadCatalog(): Promise<void> {
 
 bindViewer();
 languageToggle.addEventListener('click', () => {
+  stopAudioGuide();
   language = language === 'pt' ? 'en' : language === 'en' ? 'es' : 'pt';
   applyLanguage();
 });
