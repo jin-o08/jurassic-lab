@@ -100,6 +100,3 @@ As reconstruções visuais têm créditos e licenças indicados na seção **Sob
 <div align="center">
   <sub>Curiosidade é a melhor ferramenta de escavação. 🦴</sub>
 </div>
-<div align="center">
-  <p><a href="#-a-expedição">Expedição</a> · <a href="#-tecnologias-do-laboratório">Stack</a> · <a href="#-inicie-sua-visita-local">Instalar</a></p>
-</div>
